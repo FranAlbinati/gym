@@ -121,7 +121,7 @@
    Single-file app · localStorage · multi-user
    ============================================================ */
 
-const LS_KEY = 'iron.v2';
+const LS_KEY = 'iron.v3';
 const uid = () => Math.random().toString(36).slice(2, 10);
 
 /* ---------- Default seed ---------- */
@@ -209,36 +209,47 @@ function seedRoutinePPL() {
 function seedRoutineFullBody() {
   return [
     {
-      id: uid(), name: 'Glúteo & Pierna', icon: '🍑',
+      id: uid(), name: 'Piernas', icon: '🦵',
       exercises: [
-        ex('Hip thrust',          4, '10-12'),
-        ex('Sentadilla búlgara',  3, '10-12'),
-        ex('Peso muerto rumano',  3, '10-12'),
-        ex('Patada glúteo polea', 3, '12-15'),
-        ex('Abductores máquina',  3, '15'),
-        ex('Puente glúteo',       3, '15'),
+        ex('Sentadilla (aproximación, peso máx)', 4, '6'),
+        ex('Búlgaras',                            3, '8 por pierna'),
+        ex('Prensa',                              3, '10'),
+        ex('Máquina cuádriceps (unilateral)',     3, '8 por pierna'),
+        ex('Máquina abductores',                  3, '8'),
+        ex('Gemelos',                             3, '8'),
       ],
     },
     {
-      id: uid(), name: 'Tren superior', icon: '✨',
+      id: uid(), name: 'Espalda & Pecho', icon: '🪝',
       exercises: [
-        ex('Press mancuernas',    3, '10-12'),
-        ex('Remo polea',          3, '10-12'),
-        ex('Elevaciones laterales',3,'12-15'),
-        ex('Curl bíceps',         3, '10-12'),
-        ex('Tríceps polea',       3, '10-12'),
-        ex('Plancha',             3, '30-60s'),
+        ex('Dominadas',                 4, 'máx posibles'),
+        ex('Pecho plano (peso máx)',    4, '6'),
+        ex('Jalón al pecho',            4, '6'),
+        ex('Remo libre',                4, '8'),
+        ex('Tríceps polea unilateral',  4, '8'),
+        ex('Tríceps copa',              4, '8'),
       ],
     },
     {
-      id: uid(), name: 'Full body', icon: '⚡',
+      id: uid(), name: 'Glúteo & Posterior', icon: '🍑',
       exercises: [
-        ex('Sentadilla goblet',   3, '10-12'),
-        ex('Hip thrust',          3, '12'),
-        ex('Remo mancuerna',      3, '10-12'),
-        ex('Press militar mancuernas',3,'10-12'),
-        ex('Zancadas',            3, '12'),
-        ex('Abdominales',         3, '15-20'),
+        ex('Hip thrust (aproximación)', 4, '8'),
+        ex('Peso muerto',               4, '8'),
+        ex('Estocadas profundas',       3, '8 por pierna'),
+        ex('Glúteos alternados polea',  4, '8'),
+        ex('Banco isquios',             3, '8'),
+        ex('Banco abdominales',         3, '8'),
+      ],
+    },
+    {
+      id: uid(), name: 'Hombro & Brazo', icon: '✨',
+      exercises: [
+        ex('Press hombros',               3, '8'),
+        ex('Vuelos laterales',            3, '8'),
+        ex('Vuelos frontales',            3, '8'),
+        ex('Apertura inclinado',          3, '8'),
+        ex('Bíceps libre',                4, '8'),
+        ex('Bíceps en polea',             4, '8'),
       ],
     },
   ];
