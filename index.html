@@ -121,7 +121,7 @@
    Single-file app · localStorage · multi-user
    ============================================================ */
 
-const LS_KEY = 'iron.v3';
+const LS_KEY = 'iron.v4';
 const uid = () => Math.random().toString(36).slice(2, 10);
 
 /* ---------- Default seed ---------- */
@@ -140,16 +140,18 @@ function defaultState() {
         unit: 'kg',
         phone: '',
         partnerId: novId,
+        photoUrl: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=240&h=240&fit=crop&crop=faces',
         days: seedRoutinePPL(),
       },
       {
         id: novId,
-        name: 'Ella',
+        name: 'Lulita TV',
         color: 'from-pink-500 to-rose-400',
         emoji: '🌸',
         unit: 'kg',
         phone: '',
         partnerId: franId,
+        photoUrl: 'https://images.unsplash.com/photo-1594381898411-846e7d193883?w=240&h=240&fit=crop&crop=faces',
         days: seedRoutineFullBody(),
       },
     ],
@@ -275,6 +277,7 @@ function load() {
     (parsed.users||[]).forEach(u => {
       if (u.phone == null) u.phone = '';
       if (u.partnerId === undefined) u.partnerId = null;
+      if (u.photoUrl == null) u.photoUrl = '';
     });
     return parsed;
   } catch (e) { return defaultState(); }
@@ -351,6 +354,17 @@ function waLink(phone, text) {
 function partnerOf(user) {
   if (!user.partnerId) return null;
   return state.users.find(u => u.id === user.partnerId) || null;
+}
+
+function avatarHtml(user, sizeCls) {
+  const initials = user.name.slice(0,2).toUpperCase();
+  const fallback = `<span class="avatar ${sizeCls} rounded-full bg-gradient-to-br ${user.color} text-sm flex items-center justify-center font-bold text-white">${escapeHtml(initials)}</span>`;
+  if (!user.photoUrl) return fallback;
+  return `<span class="avatar ${sizeCls} rounded-full overflow-hidden bg-gradient-to-br ${user.color} inline-block relative">
+    <img src="${escapeHtml(user.photoUrl)}" alt="${escapeHtml(user.name)}"
+         class="w-full h-full object-cover rounded-full"
+         onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'absolute inset-0 flex items-center justify-center text-white font-bold text-sm',textContent:'${escapeHtml(initials)}'}))" />
+  </span>`;
 }
 
 /* ---------- Live workout ---------- */
@@ -454,7 +468,6 @@ function render() {
 
 function header() {
   const u = activeUser();
-  const initials = u.name.slice(0,2).toUpperCase();
   return `
     <header class="flex items-center justify-between mb-6 fade-in">
       <div>
@@ -462,7 +475,7 @@ function header() {
         <h1 class="font-display text-3xl font-bold grad-text leading-tight">Tu gimnasio.</h1>
       </div>
       <button id="userSwitch" class="tap glass rounded-full pl-1 pr-3 py-1 flex items-center gap-2 shadow-card">
-        <span class="avatar w-8 h-8 rounded-full bg-gradient-to-br ${u.color} text-sm">${initials}</span>
+        ${avatarHtml(u, 'w-8 h-8')}
         <span class="text-sm font-medium">${escapeHtml(u.name)}</span>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-ink-300"><path d="m6 9 6 6 6-6"/></svg>
       </button>
@@ -540,7 +553,7 @@ function motivateBar(u) {
   if (!partner) return '';
   return `
     <div class="glass rounded-2xl p-4 mt-6 shadow-card flex items-center gap-3">
-      <span class="avatar w-10 h-10 rounded-full bg-gradient-to-br ${partner.color} text-sm">${partner.name.slice(0,2).toUpperCase()}</span>
+      ${avatarHtml(partner, 'w-10 h-10')}
       <div class="flex-1 min-w-0">
         <div class="text-xs text-ink-400">Motivá a</div>
         <div class="font-semibold truncate">${escapeHtml(partner.name)} ${partner.phone ? '' : '<span class="text-[10px] text-amber-300">· sin teléfono</span>'}</div>
@@ -752,7 +765,7 @@ function modalUserSwitch() {
     const active = u.id === state.activeUserId;
     return `
       <button class="tap w-full flex items-center gap-3 p-3 rounded-2xl ${active ? 'bg-white text-ink-900' : 'chip'}" data-pick="${u.id}">
-        <span class="avatar w-10 h-10 rounded-full bg-gradient-to-br ${u.color}">${u.name.slice(0,2).toUpperCase()}</span>
+        ${avatarHtml(u, 'w-10 h-10')}
         <div class="flex-1 text-left">
           <div class="font-semibold">${escapeHtml(u.name)}</div>
           <div class="text-xs ${active ? 'text-ink-500' : 'text-ink-400'}">${u.days.length} días · ${u.unit}</div>
@@ -812,6 +825,8 @@ function modalEditUser(userId) {
       <button data-unit="kg" class="tap chip rounded-xl py-2 text-sm ${u.unit==='kg'?'bg-white text-ink-900':''}">kg</button>
       <button data-unit="lb" class="tap chip rounded-xl py-2 text-sm ${u.unit==='lb'?'bg-white text-ink-900':''}">lb</button>
     </div>
+    <label class="block text-xs text-ink-400 mb-1">Foto <span class="text-ink-500">(URL de una imagen, opcional)</span></label>
+    <input id="u-photo" class="set-input rounded-xl px-3 py-2 w-full mb-3" value="${escapeHtml(u.photoUrl||'')}" placeholder="https://..." />
     <label class="block text-xs text-ink-400 mb-1">WhatsApp <span class="text-ink-500">(con código país, ej: 5491122334455)</span></label>
     <input id="u-phone" class="set-input rounded-xl px-3 py-2 w-full mb-3" value="${escapeHtml(u.phone||'')}" placeholder="5491122334455" inputmode="tel" />
     ${(!isNew && state.users.length>1) ? `
@@ -846,15 +861,16 @@ function modalEditUser(userId) {
     const name = $('#u-name').value.trim() || 'Sin nombre';
     const emoji = $('#u-emoji').value.trim() || '💪';
     const phone = normalizePhone($('#u-phone').value);
+    const photoUrl = $('#u-photo').value.trim();
     const partnerSel = $('#u-partner');
     const partnerId = partnerSel ? (partnerSel.value || null) : (u.partnerId || null);
     if (isNew) {
-      const nu = { id: uid(), name, emoji, color: picked.color, unit: picked.unit, phone, partnerId: null, days: seedRoutineFullBody() };
+      const nu = { id: uid(), name, emoji, color: picked.color, unit: picked.unit, phone, photoUrl, partnerId: null, days: seedRoutineFullBody() };
       state.users.push(nu);
       state.activeUserId = nu.id;
     } else {
       u.name = name; u.emoji = emoji; u.color = picked.color; u.unit = picked.unit;
-      u.phone = phone; u.partnerId = partnerId;
+      u.phone = phone; u.partnerId = partnerId; u.photoUrl = photoUrl;
     }
     save(); closeModal(); render();
   });
